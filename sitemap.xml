@@ -4,12 +4,30 @@
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://articles.maximemoreillon.com/articles/</loc>
-    <lastmod>2026-10-14T07:58:09+09:00</lastmod>
+    <lastmod>2026-12-30T14:25:10+09:00</lastmod>
   </url><url>
-    <loc>https://articles.maximemoreillon.com/tags/celery/</loc>
-    <lastmod>2026-10-14T07:58:09+09:00</lastmod>
+    <loc>https://articles.maximemoreillon.com/tags/homelab/</loc>
+    <lastmod>2026-12-30T14:25:10+09:00</lastmod>
+  </url><url>
+    <loc>https://articles.maximemoreillon.com/tags/linux/</loc>
+    <lastmod>2026-12-30T14:25:10+09:00</lastmod>
   </url><url>
     <loc>https://articles.maximemoreillon.com/</loc>
+    <lastmod>2026-12-30T14:25:10+09:00</lastmod>
+  </url><url>
+    <loc>https://articles.maximemoreillon.com/tags/networking/</loc>
+    <lastmod>2026-12-30T14:25:10+09:00</lastmod>
+  </url><url>
+    <loc>https://articles.maximemoreillon.com/tags/proxmox/</loc>
+    <lastmod>2026-12-30T14:25:10+09:00</lastmod>
+  </url><url>
+    <loc>https://articles.maximemoreillon.com/articles/batman-adv-mesh-proxmox/</loc>
+    <lastmod>2026-12-30T14:25:10+09:00</lastmod>
+  </url><url>
+    <loc>https://articles.maximemoreillon.com/tags/</loc>
+    <lastmod>2026-12-30T14:25:10+09:00</lastmod>
+  </url><url>
+    <loc>https://articles.maximemoreillon.com/tags/celery/</loc>
     <lastmod>2026-10-14T07:58:09+09:00</lastmod>
   </url><url>
     <loc>https://articles.maximemoreillon.com/tags/mongodb/</loc>
@@ -19,9 +37,6 @@
     <lastmod>2026-10-14T07:58:09+09:00</lastmod>
   </url><url>
     <loc>https://articles.maximemoreillon.com/tags/rabbitmq/</loc>
-    <lastmod>2026-10-14T07:58:09+09:00</lastmod>
-  </url><url>
-    <loc>https://articles.maximemoreillon.com/tags/</loc>
     <lastmod>2026-10-14T07:58:09+09:00</lastmod>
   </url><url>
     <loc>https://articles.maximemoreillon.com/articles/celery-result-backend-task-state-store/</loc>
@@ -48,9 +63,6 @@
     <loc>https://articles.maximemoreillon.com/articles/envoy-cloudflared-x-forwarded-proto/</loc>
     <lastmod>2026-10-11T12:00:00+09:00</lastmod>
   </url><url>
-    <loc>https://articles.maximemoreillon.com/tags/homelab/</loc>
-    <lastmod>2026-10-11T12:00:00+09:00</lastmod>
-  </url><url>
     <loc>https://articles.maximemoreillon.com/tags/keycloak/</loc>
     <lastmod>2026-10-11T12:00:00+09:00</lastmod>
   </url><url>
@@ -70,9 +82,6 @@
     <lastmod>2026-10-08T08:00:05+09:00</lastmod>
   </url><url>
     <loc>https://articles.maximemoreillon.com/articles/proxmox-storage-bridge/</loc>
-    <lastmod>2026-09-29T00:00:00+09:00</lastmod>
-  </url><url>
-    <loc>https://articles.maximemoreillon.com/tags/proxmox/</loc>
     <lastmod>2026-09-29T00:00:00+09:00</lastmod>
   </url><url>
     <loc>https://articles.maximemoreillon.com/articles/proxmox-dhcp/</loc>
@@ -344,9 +353,6 @@
   </url><url>
     <loc>https://articles.maximemoreillon.com/tags/prisma/</loc>
     <lastmod>2024-01-06T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://articles.maximemoreillon.com/tags/linux/</loc>
-    <lastmod>2025-03-14T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://articles.maximemoreillon.com/articles/b18a20dc-6916-484c-95c6-858b2c6b98ac/</loc>
     <lastmod>2024-01-03T00:00:00+00:00</lastmod>

@@ -6,7 +6,19 @@
     <description>Recent content in Homelab on Maxime Moreillon</description>
     <generator>Hugo -- gohugo.io</generator>
     <language>en-us</language>
-    <lastBuildDate>Sun, 11 Oct 2026 12:00:00 +0900</lastBuildDate><atom:link href="https://articles.maximemoreillon.com/tags/homelab/index.xml" rel="self" type="application/rss+xml" />
+    <lastBuildDate>Wed, 30 Dec 2026 14:25:10 +0900</lastBuildDate><atom:link href="https://articles.maximemoreillon.com/tags/homelab/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Simulating a mobile ad hoc network with batman-adv on Proxmox</title>
+      <link>https://articles.maximemoreillon.com/articles/batman-adv-mesh-proxmox/</link>
+      <pubDate>Wed, 30 Dec 2026 14:25:10 +0900</pubDate>
+      
+      <guid>https://articles.maximemoreillon.com/articles/batman-adv-mesh-proxmox/</guid>
+      
+      <description>&lt;p&gt;I recently learned about the MPU5, a radio used by the US military that forms a mobile ad hoc network (MANET): every radio relays traffic for the others, and the network rearranges itself as people move, without any fixed infrastructure. The MPU5 uses proprietary routing, but the Linux kernel includes an open source protocol built on the same idea: &lt;a href=&#34;https://www.open-mesh.org/&#34;&gt;batman-adv&lt;/a&gt;, short for &amp;ldquo;Better Approach To Mobile Ad-hoc Networking, advanced&amp;rdquo;.&lt;/p&gt;
+&lt;p&gt;It doesn&amp;rsquo;t need radios to be tried out. batman-adv works on anything that behaves like an Ethernet interface, including the virtual NICs of a VM. This article shows how to build a three-node mesh on Proxmox, cut one of its links and watch the traffic find another way.&lt;/p&gt;</description>
+      
+    </item>
+    
     <item>
       <title>Envoy Gateway HTTPS redirect</title>
       <link>https://articles.maximemoreillon.com/articles/envoy-https-redirect/</link>

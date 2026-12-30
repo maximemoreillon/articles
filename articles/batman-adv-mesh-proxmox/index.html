@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en-us"><head><meta charset="utf-8">
+<meta http-equiv="content-type" content="text/html">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title itemprop="name">Simulating a mobile ad hoc network with batman-adv on Proxmox | Maxime Moreillon</title>
+<meta property="og:title" content="Simulating a mobile ad hoc network with batman-adv on Proxmox | Maxime Moreillon" />
+<meta name="twitter:title" content="Simulating a mobile ad hoc network with batman-adv on Proxmox | Maxime Moreillon" />
+<meta itemprop="name" content="Simulating a mobile ad hoc network with batman-adv on Proxmox | Maxime Moreillon" />
+<meta name="application-name" content="Simulating a mobile ad hoc network with batman-adv on Proxmox | Maxime Moreillon" />
+<meta property="og:site_name" content="" />
+
+<meta name="description" content="">
+<meta itemprop="description" content="" />
+<meta property="og:description" content="" />
+<meta name="twitter:description" content="" />
+
+<meta property="og:locale" content="en-us" />
+<meta name="language" content="en-us" />
+
+  <link rel="alternate" hreflang="en" href="https://articles.maximemoreillon.com/articles/batman-adv-mesh-proxmox/" title="" />
+
+
+
+
+
+
+<meta name="generator" content="Hugo 0.162.1">
+
+    
+    <meta property="og:url" content="https://articles.maximemoreillon.com/articles/batman-adv-mesh-proxmox/">
+	<meta property="og:site_name" content="Maxime Moreillon">
+	<meta property="og:title" content="Simulating a mobile ad hoc network with batman-adv on Proxmox">
+	<meta property="og:description" content="I recently learned about the MPU5, a radio used by the US military that forms a mobile ad hoc network (MANET): every radio relays traffic for the others, and the network rearranges itself as people move, without any fixed infrastructure. The MPU5 uses proprietary routing, but the Linux kernel includes an open source protocol built on the same idea: batman-adv, short for “Better Approach To Mobile Ad-hoc Networking, advanced”.
+It doesn’t need radios to be tried out. batman-adv works on anything that behaves like an Ethernet interface, including the virtual NICs of a VM. This article shows how to build a three-node mesh on Proxmox, cut one of its links and watch the traffic find another way.">
+	<meta property="og:locale" content="en_us">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="articles">
+		<meta property="article:published_time" content="2026-12-30T14:25:10+09:00">
+		<meta property="article:modified_time" content="2026-12-30T14:25:10+09:00">
+		<meta property="article:tag" content="Networking">
+		<meta property="article:tag" content="Linux">
+		<meta property="article:tag" content="Proxmox">
+		<meta property="article:tag" content="Homelab">
+
+
+    
+    
+	<meta name="twitter:card" content="summary">
+	<meta name="twitter:title" content="Simulating a mobile ad hoc network with batman-adv on Proxmox">
+	<meta name="twitter:description" content="I recently learned about the MPU5, a radio used by the US military that forms a mobile ad hoc network (MANET): every radio relays traffic for the others, and the network rearranges itself as people move, without any fixed infrastructure. The MPU5 uses proprietary routing, but the Linux kernel includes an open source protocol built on the same idea: batman-adv, short for “Better Approach To Mobile Ad-hoc Networking, advanced”.
+It doesn’t need radios to be tried out. batman-adv works on anything that behaves like an Ethernet interface, including the virtual NICs of a VM. This article shows how to build a three-node mesh on Proxmox, cut one of its links and watch the traffic find another way.">
+
+
+    
+
+    <link rel="canonical" href="https://articles.maximemoreillon.com/articles/batman-adv-mesh-proxmox/">
+    <link href="/style.min.a33114132b9beae04b506d6e1768c6cb3880b2616618954dbfa32e335ee73357.css" rel="stylesheet">
+    <link href="/code-highlight.min.706d31975fec544a864cb7f0d847a73ea55ca1df91bf495fd12a177138d807cf.css" rel="stylesheet">
+
+    
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16x16.png">
+    <link rel="mask-icon" href="/icons/safari-pinned-tab.svg">
+    <link rel="shortcut icon" href="/favicon.ico">
+
+
+
+
+<link rel="manifest" href="https://articles.maximemoreillon.com/site.webmanifest">
+
+<meta name="msapplication-config" content="/browserconfig.xml">
+<meta name="msapplication-TileColor" content="#2d89ef">
+<meta name="theme-color" content="#434648">
+    <meta name="color-scheme" content="light dark">
+
+    
+    <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg">
+
+    
+    
+    
+</head>
+<body data-theme = "" class="notransition">
+
+<script src="/js/theme.min.8961c317c5b88b953fe27525839672c9343f1058ab044696ca225656c8ba2ab0.js" integrity="sha256-iWHDF8W4i5U/4nUlg5ZyyTQ/EFirBEaWyiJWVsi6KrA="></script>
+
+<div class="navbar" role="navigation">
+    <nav class="menu" aria-label="Main Navigation">
+        
+        <a href="https://articles.maximemoreillon.com/" class="logo">
+            <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" 
+viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" 
+stroke-linejoin="round" class="feather feather-home">
+<title>Home</title>
+<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+<polyline points="9 22 9 12 15 12 15 22"></polyline>
+</svg>
+        </a>
+
+        <input type="checkbox" id="menu-trigger" class="menu-trigger" />
+
+        <label for="menu-trigger">
+            <span class="menu-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" stroke="currentColor" fill="none" viewBox="0 0 14 14"><title>Menu</title><path stroke-linecap="round" stroke-linejoin="round" d="M10.595 7L3.40726 7"></path><path stroke-linecap="round" stroke-linejoin="round" d="M10.5096 3.51488L3.49301 3.51488"></path><path stroke-linecap="round" stroke-linejoin="round" d="M10.5096 10.4851H3.49301"></path><path stroke-linecap="round" stroke-linejoin="round" d="M0.5 12.5V1.5C0.5 0.947715 0.947715 0.5 1.5 0.5H12.5C13.0523 0.5 13.5 0.947715 13.5 1.5V12.5C13.5 13.0523 13.0523 13.5 12.5 13.5H1.5C0.947715 13.5 0.5 13.0523 0.5 12.5Z"></path></svg>
+            </span>
+        </label>
+
+        <div class="trigger">
+
+            <ul class="trigger-container">
+                
+                
+                <li>
+                    <a class="menu-link " href="/">
+                        Home
+                    </a>
+                    
+                </li>
+                
+                <li>
+                    <a class="menu-link active" href="/articles/">
+                        Articles
+                    </a>
+                    
+                </li>
+                
+                <li>
+                    <a class="menu-link " href="/tags/">
+                        Tags
+                    </a>
+                    
+                </li>
+                
+            </ul>
+
+            <div class="tools">
+
+                
+                <button id="search-trigger" aria-label="Search (Ctrl+K)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </button>
+                <a id="mode" href="#">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="mode-sunny" width="21" height="21" viewBox="0 0 14 14" stroke-width="1">
+<title>LIGHT</title><g><circle cx="7" cy="7" r="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"></circle><line x1="7" y1="0.5" x2="7" y2="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="2.4" y1="2.4" x2="3.82" y2="3.82" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="0.5" y1="7" x2="2.5" y2="7" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="2.4" y1="11.6" x2="3.82" y2="10.18" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="7" y1="13.5" x2="7" y2="11.5" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="11.6" y1="11.6" x2="10.18" y2="10.18" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="13.5" y1="7" x2="11.5" y2="7" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="11.6" y1="2.4" x2="10.18" y2="3.82" fill="none" stroke-linecap="round" stroke-linejoin="round"></line></g></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="mode-moon" width="21" height="21" viewBox="0 0 14 14" stroke-width="1">
+<title>DARK</title><g><circle cx="7" cy="7" r="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"></circle><line x1="7" y1="0.5" x2="7" y2="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="2.4" y1="2.4" x2="3.82" y2="3.82" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="0.5" y1="7" x2="2.5" y2="7" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="2.4" y1="11.6" x2="3.82" y2="10.18" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="7" y1="13.5" x2="7" y2="11.5" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="11.6" y1="11.6" x2="10.18" y2="10.18" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="13.5" y1="7" x2="11.5" y2="7" fill="none" stroke-linecap="round" stroke-linejoin="round"></line><line x1="11.6" y1="2.4" x2="10.18" y2="3.82" fill="none" stroke-linecap="round" stroke-linejoin="round"></line></g></svg>
+                </a>
+            </div>
+        </div>
+    </nav>
+</div>
+
+<div id="search-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div id="search-box">
+        <div id="search"></div>
+    </div>
+</div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var overlay = document.getElementById('search-overlay');
+    var trigger = document.getElementById('search-trigger');
+    var initialized = false;
+
+    function loadPagefind() {
+        return new Promise(function (resolve) {
+            if (typeof PagefindUI !== 'undefined') { resolve(); return; }
+            var link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = '/pagefind/pagefind-ui.css';
+            document.head.appendChild(link);
+            var script = document.createElement('script');
+            script.src = '/pagefind/pagefind-ui.js';
+            script.onload = resolve;
+            script.onerror = resolve;
+            document.head.appendChild(script);
+        });
+    }
+
+    function focusInput() {
+        setTimeout(function () {
+            var input = document.querySelector('.pagefind-ui__search-input');
+            if (input) input.focus();
+        }, 50);
+    }
+
+    function openSearch() {
+        overlay.setAttribute('aria-hidden', 'false');
+        overlay.classList.add('is-open');
+        if (!initialized) {
+            loadPagefind().then(function () {
+                if (typeof PagefindUI !== 'undefined') {
+                    new PagefindUI({ element: '#search', showSubResults: true });
+                    initialized = true;
+                }
+                focusInput();
+            });
+        } else {
+            focusInput();
+        }
+    }
+
+    function closeSearch() {
+        overlay.setAttribute('aria-hidden', 'true');
+        overlay.classList.remove('is-open');
+    }
+
+    trigger.addEventListener('click', openSearch);
+
+    overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) closeSearch();
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeSearch();
+        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+            e.preventDefault();
+            openSearch();
+        }
+    });
+});
+</script>
+
+<div class="wrapper post">
+    <main class="page-content" aria-label="Content">
+        <article>
+            <header class="header">
+                <h1 class="header-title">Simulating a mobile ad hoc network with batman-adv on Proxmox</h1>
+                
+                
+                
+                <div class="post-meta">
+                    <time datetime="2026-12-30T14:25:10&#43;09:00" itemprop="datePublished"> 30 Dec 2026 </time>
+                </div>
+                
+            </header>
+            
+            <div class="page-content">
+                <p>I recently learned about the MPU5, a radio used by the US military that forms a mobile ad hoc network (MANET): every radio relays traffic for the others, and the network rearranges itself as people move, without any fixed infrastructure. The MPU5 uses proprietary routing, but the Linux kernel includes an open source protocol built on the same idea: <a href="https://www.open-mesh.org/">batman-adv</a>, short for &ldquo;Better Approach To Mobile Ad-hoc Networking, advanced&rdquo;.</p>
+<p>It doesn&rsquo;t need radios to be tried out. batman-adv works on anything that behaves like an Ethernet interface, including the virtual NICs of a VM. This article shows how to build a three-node mesh on Proxmox, cut one of its links and watch the traffic find another way.</p>
+<h2 id="the-topology">The topology</h2>
+<p>If the three VMs shared a single bridge, each would be a direct neighbour of the others and nothing would ever need relaying. Instead, each link gets its own bridge, which stands for two nodes being within radio range of each other:</p>
+<table>
+	<thead>
+			<tr>
+					<th>Bridge</th>
+					<th>Link</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>vmbr101</code></td>
+					<td>mesh-a - mesh-b</td>
+			</tr>
+			<tr>
+					<td><code>vmbr102</code></td>
+					<td>mesh-b - mesh-c</td>
+			</tr>
+			<tr>
+					<td><code>vmbr103</code></td>
+					<td>mesh-a - mesh-c</td>
+			</tr>
+	</tbody>
+</table>
+<p>On the Proxmox host, these bridges have no physical port and no address:</p>
+<pre tabindex="0"><code>auto vmbr101
+iface vmbr101 inet manual
+        bridge-ports none
+        bridge-stp off
+        bridge-fd 0
+        mtu 1560
+</code></pre><p>The MTU is higher than usual because batman-adv wraps each frame in its own header. Carrying normal 1500-byte packets takes about 1532 bytes on the underlying link, and 1560 leaves some margin. With a smaller MTU, batman-adv still works, but has to fragment large packets.</p>
+<h2 id="the-vms">The VMs</h2>
+<p>The nodes are three small Debian VMs (1 vCPU, 1 GB of RAM, 8 GB of disk), installed without a desktop. <code>batman-adv</code> ships with Debian&rsquo;s kernel, so only its command-line tool is missing:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>apt install batctl
+</span></span><span style="display:flex;"><span>modprobe batman-adv
+</span></span><span style="display:flex;"><span>batctl -v
+</span></span></code></pre></div><pre tabindex="0"><code>batctl debian-2025.0-2 [batman-adv: 2024.2]
+</code></pre><p>I set up the first VM, then cloned it twice. Clones need their own hostname, machine ID and SSH host keys.</p>
+<p>Each VM keeps its first NIC on the LAN for SSH, and gets two more for the mesh, with the firewall unchecked and the MTU left to &ldquo;same as bridge&rdquo;:</p>
+<table>
+	<thead>
+			<tr>
+					<th>VM</th>
+					<th><code>ens19</code></th>
+					<th><code>ens20</code></th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>mesh-a</td>
+					<td><code>vmbr101</code></td>
+					<td><code>vmbr103</code></td>
+			</tr>
+			<tr>
+					<td>mesh-b</td>
+					<td><code>vmbr101</code></td>
+					<td><code>vmbr102</code></td>
+			</tr>
+			<tr>
+					<td>mesh-c</td>
+					<td><code>vmbr102</code></td>
+					<td><code>vmbr103</code></td>
+			</tr>
+	</tbody>
+</table>
+<h2 id="starting-the-mesh">Starting the mesh</h2>
+<p>On each node, the two mesh NICs are handed to batman-adv, which exposes the whole mesh as a single interface, <code>bat0</code>:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>modprobe batman-adv
+</span></span><span style="display:flex;"><span>ip link set ens19 up
+</span></span><span style="display:flex;"><span>ip link set ens20 up
+</span></span><span style="display:flex;"><span>batctl <span style="color:#66d9ef">if</span> add ens19
+</span></span><span style="display:flex;"><span>batctl <span style="color:#66d9ef">if</span> add ens20
+</span></span><span style="display:flex;"><span>ip link set bat0 up
+</span></span><span style="display:flex;"><span>ip addr add 10.99.0.1/24 dev bat0 <span style="color:#75715e"># .2 on mesh-b, .3 on mesh-c</span>
+</span></span></code></pre></div><p>Only <code>bat0</code> gets an IPv4 address. There are no routes to configure and no controller: the nodes discover each other. These commands don&rsquo;t survive a reboot, which is convenient for a lab.</p>
+<p>After a few seconds, mesh-a sees both of its neighbours. In the outputs below, I replaced the MAC addresses with node names:</p>
+<pre tabindex="0"><code>root@mesh-a:~# batctl n
+IF             Neighbor              last-seen
+        ens19      mesh-b               0.048s
+        ens20      mesh-c               0.124s
+</code></pre><h2 id="cutting-a-link">Cutting a link</h2>
+<p>Next, mesh-a loses its direct link to mesh-c:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ip link set ens20 down
+</span></span></code></pre></div><p><code>batctl</code> has its own traceroute, which shows the path through the mesh:</p>
+<pre tabindex="0"><code>root@mesh-a:~# batctl tr 10.99.0.3
+traceroute to 10.99.0.3 (mesh-c), 50 hops max, 20 byte packets
+ 1: mesh-b   *  0.003 ms  0.336 ms
+ 2: mesh-c  0.504 ms  0.303 ms  0.309 ms
+</code></pre><p>mesh-c is still reachable, now through mesh-b, and a longer ping over the new path showed no packet loss. Nothing was reconfigured: batman-adv found the other route by itself.</p>
+<p>The regular <code>traceroute</code> wouldn&rsquo;t show any of this. batman-adv works at layer 2, so to IP the whole mesh looks like one large Ethernet switch, and mesh-c is always a single hop away. This is also why any application works over the mesh unchanged.</p>
+<h2 id="closer-to-real-radios">Closer to real radios</h2>
+<p>Shutting an interface down is a clean failure, which the node knows about immediately. A radio moving out of range is different: packets just stop arriving. <code>tc</code> can imitate that by dropping outgoing packets, on both ends of the link:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>tc qdisc add dev ens20 root netem loss 100%
+</span></span></code></pre></div><p>A lower percentage imitates a poor link rather than a dead one. batman-adv chooses routes by link quality, so past a certain loss, two good hops should win over a bad direct link. The following restores the link:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>tc qdisc del dev ens20 root
+</span></span></code></pre></div><p>What VMs can&rsquo;t show is what makes real wireless meshes difficult: interference, range, and nodes sharing the same airtime, which costs throughput at each hop. That takes actual hardware. <a href="https://openwrt.org/">OpenWrt</a> routers can run batman-adv, and <a href="https://openmanet.github.io/docs">OpenMANET</a> combines it with long-range Wi-Fi HaLow radios on Raspberry Pi, which is about as close to an MPU5 as open source gets.</p>
+
+            </div>
+        </article></main>
+</div>
+<footer class="footer">
+    <span class="footer_item"> </span>
+    &nbsp;
+
+    <div class="footer_social-icons">
+</div>
+    <small class="footer_copyright">
+        © 2026 Maxime Moreillon.
+        Powered by <a href="https://github.com/hugo-sid/hugo-blog-awesome" target="_blank" rel="noopener">Hugo blog awesome</a>.
+    </small>
+</footer>
+
+
+
+
+
+
+
+    
+    <script src="https://articles.maximemoreillon.com/js/main.min.4ee188e1744c19816e95a540b2650ed9f033ea0371e74eac8e717355cfca8741.js" integrity="sha256-TuGI4XRMGYFulaVAsmUO2fAz6gNx506sjnFzVc/Kh0E="></script>
+
+    
+
+</body>
+</html>
