@@ -27,4 +27,4 @@ Here is a breakdown of the parts used:
 
 ![](614fc20d9a075f6b9759c753.jpg)
 
-On the software side, I wrote scripts to automate the full installation of the server. Those can be found on [GitHub](https://github.com/maximemoreillon/odroid_xu4_server_setup).
+On the software side, I wrote scripts to automate the full installation of the server.
